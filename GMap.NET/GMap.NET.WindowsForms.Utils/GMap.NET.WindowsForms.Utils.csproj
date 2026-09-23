@@ -11,7 +11,9 @@
     <PackageReleaseNotes>
         - ObjectExtensions LINQPad
         Use .DumpMarkers() or .DumpRoute() to add markers or route lines to a map in a new result pane
-    </PackageReleaseNotes>    
+    </PackageReleaseNotes>
+      
+    <Platforms>AnyCPU;x64</Platforms>    
   </PropertyGroup>
 
     <PropertyGroup Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(TargetFramework)', '^net\d'))">

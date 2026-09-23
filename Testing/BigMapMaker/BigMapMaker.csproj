@@ -4,6 +4,7 @@
     <TargetFrameworks>net48;net5.0-windows</TargetFrameworks>
     <OutputType>Exe</OutputType>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <Platforms>AnyCPU;x64</Platforms>
   </PropertyGroup>
 
   <ItemGroup>
