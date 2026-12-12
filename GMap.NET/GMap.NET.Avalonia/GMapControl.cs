@@ -1,4 +1,7 @@
-﻿using System;
+﻿using GMap.NET.Geometry;
+using GMap.NET.Services;
+using GMap.NET.Controls;
+using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -18,6 +21,8 @@ using Avalonia.Media.Imaging;
 using Avalonia.Styling;
 using Avalonia.VisualTree;
 using GMap.NET.Internals;
+using GMap.NET.Internals.Caching;
+using GMap.NET.Internals.Tiles;
 using GMap.NET.MapProviders;
 using GMap.NET.Projections;
 
@@ -42,6 +47,31 @@ namespace GMap.NET.Avalonia
             get { return GetValue(MapProviderProperty); }
             set { SetValue(MapProviderProperty, value); }
         }
+
+        [Browsable(false)]
+        public MapProviderCapabilities Capabilities =>
+            MapProvider != null ? MapProvider.Capabilities : MapProviderCapabilities.None;
+
+        [Browsable(false)]
+        public RoutingProvider RoutingProvider => MapProvider as RoutingProvider;
+
+        [Browsable(false)]
+        public DirectionsProvider DirectionsProvider => MapProvider as DirectionsProvider;
+
+        [Browsable(false)]
+        public GeocodingProvider GeocodingProvider => MapProvider as GeocodingProvider;
+
+        [Browsable(false)]
+        public RoadsProvider RoadsProvider => MapProvider as RoadsProvider;
+
+        [Browsable(false)]
+        public TrafficProvider TrafficProvider => MapProvider as TrafficProvider;
+
+        [Browsable(false)]
+        public TrafficFlowProvider TrafficFlowProvider => MapProvider as TrafficFlowProvider;
+
+        [Browsable(false)]
+        public PlacesProvider<IMapPlace> PlacesProvider => MapProvider as PlacesProvider<IMapPlace>;
 
         public Point MapPoint
         {
@@ -1000,7 +1030,17 @@ namespace GMap.NET.Avalonia
                                         _core.TileRect.Width + 0.6,
                                         _core.TileRect.Height + 0.6);
 
-                                    if (!img.IsParent)
+                                    if (img.IsChild)
+                                    {
+                                        var childImgRect =
+                                            new Rect(_core.TileRect.X + _core.TileRect.Width * img.Xoff / (double)img.Ix + 0.6,
+                                                _core.TileRect.Y + _core.TileRect.Height * img.Yoff / (double)img.Ix + 0.6,
+                                                _core.TileRect.Width / (double)img.Ix + 0.6,
+                                                _core.TileRect.Height / (double)img.Ix + 0.6);
+
+                                        g.DrawImage(img.Img, childImgRect);
+                                    }
+                                    else if (!img.IsParent)
                                     {
                                         g.DrawImage(img.Img, imgRect);
                                     }
@@ -1056,7 +1096,7 @@ namespace GMap.NET.Avalonia
                                 // render tile
                                 foreach (GMapImage img in parentTile.Overlays)
                                 {
-                                    if (img != null && img.Img != null && !img.IsParent)
+                                    if (img != null && img.Img != null && !img.IsParent && !img.IsChild)
                                     {
                                         if (!found)
                                             found = true;
@@ -1967,7 +2007,7 @@ namespace GMap.NET.Avalonia
             var gp = MapProvider as GeocodingProvider;
             if (gp == null)
             {
-                gp = GMapProviders.OpenStreetMap as GeocodingProvider;
+                return GeoCoderStatusCode.NOT_SUPPORTED;
             }
 
             if (gp != null)
@@ -1994,7 +2034,7 @@ namespace GMap.NET.Avalonia
             var gp = MapProvider as GeocodingProvider;
             if (gp == null)
             {
-                gp = GMapProviders.OpenStreetMap as GeocodingProvider;
+                return new PointLatLng();
             }
 
             if (gp != null)
@@ -2226,6 +2266,15 @@ namespace GMap.NET.Avalonia
         {
             add { _core.OnTileLoadStart += value; }
             remove { _core.OnTileLoadStart -= value; }
+        }
+
+        /// <summary>
+        ///     Occurs when an active map drag ends.
+        /// </summary>
+        public event EndDrag OnEndDrag
+        {
+            add { _core.OnEndDrag += value; }
+            remove { _core.OnEndDrag -= value; }
         }
 
         public event MapDrag OnMapDrag

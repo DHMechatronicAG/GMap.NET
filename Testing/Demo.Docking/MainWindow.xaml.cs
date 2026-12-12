@@ -23,10 +23,7 @@ namespace Sample3
             MapGoogleHybrid.MapProvider = GMapProviders.GoogleHybridMap;
             MapGoogleTerrain.MapProvider = GMapProviders.GoogleTerrainMap;
 
-            MapYahoo.MapProvider = GMapProviders.YahooMap;
-            MapYahooHybrid.MapProvider = GMapProviders.YahooHybridMap;
 
-            MapYandexMapRuHybrid.MapProvider = GMapProviders.YandexHybridMap;
             MapYandexRu.MapProvider = GMapProviders.YandexMap;
 
             MapLt.MapProvider = GMapProviders.LithuaniaMap;
@@ -34,7 +31,6 @@ namespace Sample3
 
             MapOpenStreet.MapProvider = GMapProviders.OpenStreetMap;
             MapOpenCycle.MapProvider = GMapProviders.OpenCycleMap;
-            MapOpenStreetSurfer.MapProvider = GMapProviders.OpenStreetMapQuest;
 
             WindowState = WindowState.Minimized;
         }
@@ -90,7 +86,7 @@ namespace Sample3
                 }));
         }
 
-        GMap.NET.PointLatLng last;
+        GMap.NET.Geometry.PointLatLng last;
         GMap.NET.WindowsPresentation.GMapControl lastMap;
 
         private void DocumentPane_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)

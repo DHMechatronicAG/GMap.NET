@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GMap.NET.Geometry;
+using System;
 
 namespace GMap.NET.MapProviders
 {
@@ -11,7 +12,6 @@ namespace GMap.NET.MapProviders
 
         GoogleChinaHybridMapProvider()
         {
-            RefererUrl = string.Format("http://ditu.{0}/", ServerChina);
         }
 
         static GoogleChinaHybridMapProvider()
@@ -74,7 +74,7 @@ namespace GMap.NET.MapProviders
                 pos.Y,
                 zoom,
                 sec2,
-                ServerChina);
+                Server);
         }
 
         static readonly string ChinaLanguage = "zh-CN";
@@ -82,6 +82,6 @@ namespace GMap.NET.MapProviders
         static readonly string UrlFormatRequest = "vt";
 
         static readonly string UrlFormat =
-            "http://{0}{1}.{10}/{2}/imgtp=png32&lyrs={3}&hl={4}&gl=cn&x={5}{6}&y={7}&z={8}&s={9}";
+            "https://{0}{1}.{10}/{2}/imgtp=png32&lyrs={3}&hl={4}&gl=cn&x={5}{6}&y={7}&z={8}&s={9}";
     }
 }

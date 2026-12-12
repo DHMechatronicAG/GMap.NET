@@ -1,9 +1,10 @@
-﻿using System;
+﻿using GMap.NET.Geometry;
+using System;
 
 namespace GMap.NET.MapProviders
 {
     /// <summary>
-    ///     OpenCycleMap Landscape provider - http://www.opencyclemap.org
+    ///     OpenCycleMap Landscape provider - https://www.opencyclemap.org
     /// </summary>
     public class OpenCycleLandscapeMapProvider : OpenStreetMapProviderBase
     {
@@ -11,7 +12,7 @@ namespace GMap.NET.MapProviders
 
         OpenCycleLandscapeMapProvider()
         {
-            RefererUrl = "http://www.opencyclemap.org/";
+            RefererUrl = "https://www.opencyclemap.org/";
         }
 
         static OpenCycleLandscapeMapProvider()
@@ -62,6 +63,6 @@ namespace GMap.NET.MapProviders
         }
 
 
-        static readonly string UrlFormat = "http://{0}.tile3.opencyclemap.org/landscape/{1}/{2}/{3}.png";
+        static readonly string UrlFormat = "https://{0}.tile3.opencyclemap.org/landscape/{1}/{2}/{3}.png";
     }
 }
