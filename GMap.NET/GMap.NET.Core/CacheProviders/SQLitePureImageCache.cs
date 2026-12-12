@@ -1,4 +1,5 @@
-﻿using System;
+﻿using GMap.NET.Geometry;
+using System;
 using System.Collections.Generic;
 using System.Data.Common;
 using System.Data.SQLite;
@@ -639,7 +640,7 @@ namespace GMap.NET.CacheProviders
 
         bool PureImageCache.PutImageToCache(byte[] tile, int type, GPoint pos, int zoom)
         {
-            bool ret = true;
+            bool ret = _created;
 
             if (_created)
             {

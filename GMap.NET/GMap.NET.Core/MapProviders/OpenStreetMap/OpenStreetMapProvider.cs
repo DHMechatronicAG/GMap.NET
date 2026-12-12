@@ -1,4 +1,6 @@
-﻿using System;
+﻿using GMap.NET.Geometry;
+using GMap.NET.Services;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -8,10 +10,12 @@ using GMap.NET.Entity;
 using GMap.NET.Internals;
 using GMap.NET.Projections;
 using Newtonsoft.Json;
+using GMap.NET.Internals.Caching;
 
 namespace GMap.NET.MapProviders
 {
-    public abstract class OpenStreetMapProviderBase : GMapProvider, RoutingProvider, GeocodingProvider
+    public abstract partial class OpenStreetMapProviderBase : GMapProvider, RoutingProvider, GeocodingProvider,
+        DirectionsProvider, PlacesProvider<OsmPlace>
     {
         // OSM tile usage policy requires a descriptive User-Agent identifying the application.
         // Using a browser-like User-Agent (e.g. Firefox) causes the server to block requests.
@@ -102,10 +106,41 @@ namespace GMap.NET.MapProviders
         /// <returns></returns>
         public virtual MapRoute GetRoute(string start, string end, bool avoidHighways, bool walkingMode, int zoom)
         {
-            return GetRoute(MakeRoutingUrl(start, end, walkingMode ? TravelTypeFoot : TravelTypeMotorCar));
+            var startPoint = GetPoint(start, out var startStatus);
+            var endPoint = GetPoint(end, out var endStatus);
+            if (!startPoint.HasValue || !endPoint.HasValue)
+            {
+                return new MapRoute("Route")
+                {
+                    Status = MapRouteStatus(startStatus != GeoCoderStatusCode.OK ? startStatus : endStatus)
+                };
+            }
+
+            return GetRoute(startPoint.Value, endPoint.Value, avoidHighways, walkingMode, zoom);
         }
 
         #region -- internals --
+
+        static RouteStatusCode MapRouteStatus(GeoCoderStatusCode status)
+        {
+            switch (status)
+            {
+                case GeoCoderStatusCode.OK:
+                    return RouteStatusCode.OK;
+                case GeoCoderStatusCode.ZERO_RESULTS:
+                    return RouteStatusCode.ZERO_RESULTS;
+                case GeoCoderStatusCode.INVALID_REQUEST:
+                    return RouteStatusCode.INVALID_REQUEST;
+                case GeoCoderStatusCode.OVER_QUERY_LIMIT:
+                    return RouteStatusCode.OVER_QUERY_LIMIT;
+                case GeoCoderStatusCode.REQUEST_DENIED:
+                    return RouteStatusCode.REQUEST_DENIED;
+                case GeoCoderStatusCode.NOT_SUPPORTED:
+                    return RouteStatusCode.NOT_SUPPORTED;
+                default:
+                    return RouteStatusCode.EXCEPTION_IN_CODE;
+            }
+        }
 
         string MakeRoutingUrl(PointLatLng start, PointLatLng end, string travelType)
         {
@@ -244,7 +279,7 @@ namespace GMap.NET.MapProviders
 
         string MakeGeocoderUrl(string keywords)
         {
-            return string.Format(GeocoderUrlFormat, keywords.Replace(' ', '+'));
+            return string.Format(GeocoderUrlFormat, Uri.EscapeDataString(keywords));
         }
 
         string MakeDetailedGeocoderUrl(Placemark placemark)
@@ -252,12 +287,12 @@ namespace GMap.NET.MapProviders
             string street = String.Join(" ", new[] {placemark.HouseNo, placemark.ThoroughfareName}).Trim();
 
             return string.Format(GeocoderDetailedUrlFormat,
-                street.Replace(' ', '+'),
-                placemark.LocalityName.Replace(' ', '+'),
-                placemark.SubAdministrativeAreaName.Replace(' ', '+'),
-                placemark.AdministrativeAreaName.Replace(' ', '+'),
-                placemark.CountryName.Replace(' ', '+'),
-                placemark.PostalCodeNumber.Replace(' ', '+'));
+                Uri.EscapeDataString(street),
+                Uri.EscapeDataString(placemark.LocalityName ?? string.Empty),
+                Uri.EscapeDataString(placemark.SubAdministrativeAreaName ?? string.Empty),
+                Uri.EscapeDataString(placemark.AdministrativeAreaName ?? string.Empty),
+                Uri.EscapeDataString(placemark.CountryName ?? string.Empty),
+                Uri.EscapeDataString(placemark.PostalCodeNumber ?? string.Empty));
         }
 
         string MakeReverseGeocoderUrl(PointLatLng pt)
@@ -442,7 +477,7 @@ namespace GMap.NET.MapProviders
 
         public override PureImage GetTileImage(GPoint pos, int zoom)
         {
-            string url = MakeTileImageUrl(pos, zoom, string.Empty);
+            string url = string.Format(CultureInfo.InvariantCulture, UrlFormat, zoom, pos.X, pos.Y);
 
             return GetTileImageUsingHttp(url);
         }
@@ -459,12 +494,6 @@ namespace GMap.NET.MapProviders
 
         #endregion
 
-        string MakeTileImageUrl(GPoint pos, int zoom, string language)
-        {
-            char letter = ServerLetters[GetServerNum(pos, 3)];
-            return string.Format(UrlFormat, letter, zoom, pos.X, pos.Y);
-        }
-
-        static readonly string UrlFormat = "https://{0}.tile.openstreetmap.org/{1}/{2}/{3}.png";
+        static readonly string UrlFormat = "https://tile.openstreetmap.org/{0}/{1}/{2}.png";
     }
 }

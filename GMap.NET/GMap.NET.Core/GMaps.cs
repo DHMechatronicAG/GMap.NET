@@ -1,4 +1,7 @@
-﻿using System;
+﻿using GMap.NET.Geometry;
+using GMap.NET.Controls;
+using GMap.NET.Gps;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Globalization;
@@ -11,6 +14,9 @@ using System.Xml;
 using System.Xml.Serialization;
 using GMap.NET.CacheProviders;
 using GMap.NET.Internals;
+using GMap.NET.Internals.Caching;
+using GMap.NET.Internals.Networking;
+using GMap.NET.Internals.Tiles;
 using GMap.NET.MapProviders;
 
 namespace GMap.NET

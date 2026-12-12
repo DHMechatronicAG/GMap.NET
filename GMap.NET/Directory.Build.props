@@ -1,0 +1,20 @@
+<Project>
+  <Import Project="../Directory.Build.props" />
+
+  <PropertyGroup>
+    <PackageLicenseFile>LICENSE</PackageLicenseFile>
+    <PackageIcon>GMap.png</PackageIcon>
+    <PackageReadmeFile Condition="'$(IsPackable)' != 'false'">README.md</PackageReadmeFile>
+    <DefaultItemExcludes Condition="'$(PackageReadmeFile)' == 'README.md'">$(DefaultItemExcludes);README.md</DefaultItemExcludes>
+    <RepositoryUrl>https://github.com/judero01col/GMap.NET.git</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <None Include="$(MSBuildThisFileDirectory)../LICENSE" Pack="true" PackagePath="/" />
+    <None Include="$(MSBuildThisFileDirectory)GMap.png" Pack="true" PackagePath="/" />
+    <None Include="README.md"
+          Condition="'$(PackageReadmeFile)' == 'README.md'"
+          Pack="true" PackagePath="README.md" />
+  </ItemGroup>
+</Project>

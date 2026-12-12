@@ -1,4 +1,7 @@
-﻿using System;
+﻿using GMap.NET.Geometry;
+using GMap.NET.Services;
+using GMap.NET.Controls;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -10,6 +13,8 @@ using System.IO;
 using System.Runtime.Serialization.Formatters.Binary;
 using System.Windows.Forms;
 using GMap.NET.Internals;
+using GMap.NET.Internals.Caching;
+using GMap.NET.Internals.Tiles;
 using GMap.NET.MapProviders;
 using GMap.NET.ObjectModel;
 using GMap.NET.Projections;
@@ -112,6 +117,7 @@ namespace GMap.NET.WindowsForms
         /// </summary>
         [Category("GMap.NET")]
         [Description("maximum zoom level of map")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public int MaxZoom
         {
             get
@@ -129,6 +135,7 @@ namespace GMap.NET.WindowsForms
         /// </summary>
         [Category("GMap.NET")]
         [Description("minimum zoom level of map")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public int MinZoom
         {
             get
@@ -146,6 +153,7 @@ namespace GMap.NET.WindowsForms
         /// </summary>
         [Category("GMap.NET")]
         [Description("map zooming type for mouse wheel")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public MouseWheelZoomType MouseWheelZoomType
         {
             get
@@ -202,6 +210,7 @@ namespace GMap.NET.WindowsForms
         /// </summary>
         [Category("GMap.NET")]
         [Description("enable map zoom on mouse wheel")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public bool MouseWheelZoomEnabled
         {
             get
@@ -247,6 +256,7 @@ namespace GMap.NET.WindowsForms
         /// </summary>
         [Category("GMap.NET")]
         [Description("background color od the selected area")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public Color SelectedAreaFillColor
         {
             get
@@ -276,6 +286,7 @@ namespace GMap.NET.WindowsForms
         ///     draw lines at the mouse pointer position
         /// </summary>
         [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public HelperLineOptions HelperLineOption
         {
             get
@@ -332,6 +343,7 @@ namespace GMap.NET.WindowsForms
         /// </summary>
         [Category("GMap.NET")]
         [Description("background color of the empty tile")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public Color EmptyTileColor
         {
             get
@@ -379,6 +391,7 @@ namespace GMap.NET.WindowsForms
         ///     retry count to get tile
         /// </summary>
         [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public int RetryLoadTile
         {
             get
@@ -395,6 +408,7 @@ namespace GMap.NET.WindowsForms
         ///     how many levels of tiles are staying decompresed in memory
         /// </summary>
         [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public int LevelsKeepInMemory
         {
             get
@@ -420,6 +434,7 @@ namespace GMap.NET.WindowsForms
         /// </summary>
         [Category("GMap.NET")]
         [Description("shows tile gridlines")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public bool ShowTileGridLines
         {
             get
@@ -439,6 +454,7 @@ namespace GMap.NET.WindowsForms
         private RectLatLng _selectedArea;
 
         [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public RectLatLng SelectedArea
         {
             get
@@ -505,6 +521,7 @@ namespace GMap.NET.WindowsForms
         private bool _grayScale;
 
         [Category("GMap.NET")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public bool GrayScaleMode
         {
             get
@@ -521,6 +538,7 @@ namespace GMap.NET.WindowsForms
         private bool _negative;
 
         [Category("GMap.NET")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public bool NegativeMode
         {
             get
@@ -1394,7 +1412,24 @@ namespace GMap.NET.WindowsForms
                                             if (!found)
                                                 found = true;
 
-                                            if (!img.IsParent)
+                                            if (img.IsChild)
+                                            {
+                                                var dst = new Rectangle(
+                                                    (int)(Core.TileRect.X + Core.TileRect.Width * img.Xoff / img.Ix),
+                                                    (int)(Core.TileRect.Y + Core.TileRect.Height * img.Yoff / img.Ix),
+                                                    (int)(Core.TileRect.Width / img.Ix),
+                                                    (int)(Core.TileRect.Height / img.Ix));
+
+                                                g.DrawImage(img.Img,
+                                                    dst,
+                                                    0,
+                                                    0,
+                                                    img.Img.Width,
+                                                    img.Img.Height,
+                                                    GraphicsUnit.Pixel,
+                                                    _tileFlipXYAttributes);
+                                            }
+                                            else if (!img.IsParent)
                                             {
                                                 if (!_mapRenderTransform.HasValue && !IsRotated)
                                                 {
@@ -1470,7 +1505,7 @@ namespace GMap.NET.WindowsForms
                                     {
                                         foreach (GMapImage img in parentTile.Overlays)
                                         {
-                                            if (img != null && img.Img != null && !img.IsParent)
+                                            if (img != null && img.Img != null && !img.IsParent && !img.IsChild)
                                             {
                                                 if (!found)
                                                     found = true;
@@ -1753,6 +1788,7 @@ namespace GMap.NET.WindowsForms
         ///     bearing for rotation of the map
         /// </summary>
         [Category("GMap.NET")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public float Bearing
         {
             get
@@ -2524,7 +2560,7 @@ namespace GMap.NET.WindowsForms
             var gp = MapProvider as GeocodingProvider;
 
             if (gp == null)
-                gp = GMapProviders.OpenStreetMap as GeocodingProvider;
+                return GeoCoderStatusCode.NOT_SUPPORTED;
 
             if (gp != null)
             {
@@ -2551,7 +2587,7 @@ namespace GMap.NET.WindowsForms
             var gp = MapProvider as GeocodingProvider;
 
             if (gp == null)
-                gp = GMapProviders.OpenStreetMap as GeocodingProvider;
+                return GeoCoderStatusCode.NOT_SUPPORTED;
 
             if (gp != null)
             {
@@ -2727,6 +2763,7 @@ namespace GMap.NET.WindowsForms
 
         [Category("GMap.NET")]
         [Description("map scale type")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public ScaleModes ScaleMode { get; set; } = ScaleModes.Integer;
 
         [Category("GMap.NET")]
@@ -3019,73 +3056,42 @@ namespace GMap.NET.WindowsForms
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         [Browsable(false)]
-        public RoutingProvider RoutingProvider
-        {
-            get
-            {
-                var dp = MapProvider as RoutingProvider;
-
-                if (dp == null)
-                    dp = GMapProviders
-                        .OpenStreetMap as RoutingProvider; // use OpenStreetMap if provider does not implement routing
-
-                return dp;
-            }
-        }
+        public MapProviderCapabilities Capabilities =>
+            MapProvider != null ? MapProvider.Capabilities : MapProviderCapabilities.None;
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         [Browsable(false)]
-        public DirectionsProvider DirectionsProvider
-        {
-            get
-            {
-                var dp = MapProvider as DirectionsProvider;
-
-                if (dp == null)
-                    dp = GMapProviders
-                            .OpenStreetMap as
-                        DirectionsProvider; // use OpenStreetMap if provider does not implement routing
-
-                return dp;
-            }
-        }
+        public RoutingProvider RoutingProvider => MapProvider as RoutingProvider;
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         [Browsable(false)]
-        public GeocodingProvider GeocodingProvider
-        {
-            get
-            {
-                var dp = MapProvider as GeocodingProvider;
-
-                if (dp == null)
-                    dp = GMapProviders
-                        .OpenStreetMap as GeocodingProvider; // use OpenStreetMap if provider does not implement routing
-
-                return dp;
-            }
-        }
+        public DirectionsProvider DirectionsProvider => MapProvider as DirectionsProvider;
 
         [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
         [Browsable(false)]
-        public RoadsProvider RoadsProvider
-        {
-            get
-            {
-                var dp = MapProvider as RoadsProvider;
+        public GeocodingProvider GeocodingProvider => MapProvider as GeocodingProvider;
 
-                if (dp == null)
-                    dp = GMapProviders
-                        .GoogleMap as RoadsProvider; // use GoogleMap if provider does not implement routing
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [Browsable(false)]
+        public RoadsProvider RoadsProvider => MapProvider as RoadsProvider;
 
-                return dp;
-            }
-        }
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [Browsable(false)]
+        public TrafficProvider TrafficProvider => MapProvider as TrafficProvider;
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [Browsable(false)]
+        public TrafficFlowProvider TrafficFlowProvider => MapProvider as TrafficFlowProvider;
+
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+        [Browsable(false)]
+        public PlacesProvider<IMapPlace> PlacesProvider => MapProvider as PlacesProvider<IMapPlace>;
 
         /// <summary>
         ///     is routes enabled
         /// </summary>
         [Category("GMap.NET")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public bool RoutesEnabled
         {
             get
@@ -3102,6 +3108,7 @@ namespace GMap.NET.WindowsForms
         ///     is polygons enabled
         /// </summary>
         [Category("GMap.NET")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public bool PolygonsEnabled
         {
             get
@@ -3118,6 +3125,7 @@ namespace GMap.NET.WindowsForms
         ///     is markers enabled
         /// </summary>
         [Category("GMap.NET")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public bool MarkersEnabled
         {
             get
@@ -3134,6 +3142,7 @@ namespace GMap.NET.WindowsForms
         ///     can user drag map
         /// </summary>
         [Category("GMap.NET")]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public bool CanDragMap
         {
             get
@@ -3150,6 +3159,7 @@ namespace GMap.NET.WindowsForms
         ///     map render mode
         /// </summary>
         [Browsable(false)]
+        [DesignerSerializationVisibility(DesignerSerializationVisibility.Visible)]
         public RenderMode RenderMode
         {
             get
@@ -3222,6 +3232,15 @@ namespace GMap.NET.WindowsForms
             {
                 Core.OnTileLoadStart -= value;
             }
+        }
+
+        /// <summary>
+        ///     Occurs when an active map drag ends.
+        /// </summary>
+        public event EndDrag OnEndDrag
+        {
+            add { Core.OnEndDrag += value; }
+            remove { Core.OnEndDrag -= value; }
         }
 
         /// <summary>

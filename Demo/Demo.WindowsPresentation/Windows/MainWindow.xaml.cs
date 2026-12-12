@@ -1,4 +1,7 @@
-﻿using System;
+using GMap.NET.Geometry;
+using GMap.NET.Services;
+using GMap.NET.CacheProviders;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -58,7 +61,7 @@ namespace Demo.WindowsPresentation
                     MessageBoxImage.Warning);
             }
 
-            GoogleMapProvider.Instance.ApiKey = Stuff.GoogleMapsApiKey;
+            DesktopSettings.ConfigureProviders();
 
             // config map
             MainMap.MapProvider = GMapProviders.OpenStreetMap;
@@ -68,7 +71,6 @@ namespace Demo.WindowsPresentation
             MainMap.MultiTouchEnabled = true;
             
             //// 20200313 (jokubokla): Demo of the new Sweden Map with Mercator instead of SWEREF99
-            //MainMap.MapProvider = GMapProviders.SwedenMapAlternative;
             //MainMap.Position = new PointLatLng(58.406298501604, 15.5825614929199); // Linköping
             //MainMap.MinZoom = 1;
             //MainMap.MaxZoom = 15;
@@ -131,9 +133,12 @@ namespace Demo.WindowsPresentation
             //if(false)
             {
                 // add my city location for demo
-                GeoCoderStatusCode status;
+                GeoCoderStatusCode status = GeoCoderStatusCode.NOT_SUPPORTED;
 
-                var city = GMapProviders.GoogleMap.GetPoint("Lithuania, Vilnius", out status);
+                var geocoder = MainMap.GeocodingProvider;
+                var city = geocoder != null
+                    ? geocoder.GetPoint("Lithuania, Vilnius", out status)
+                    : null;
                 if (city != null && status == GeoCoderStatusCode.OK)
                 {
                     var it = new GMapMarker(city.Value);
@@ -150,7 +155,7 @@ namespace Demo.WindowsPresentation
                         var objects = new List<PointAndInfo>();
                         {
                             string area = "Antakalnis";
-                            var pos = GMapProviders.GoogleMap.GetPoint("Lithuania, Vilnius, " + area, out status);
+                            var pos = geocoder.GetPoint("Lithuania, Vilnius, " + area, out status);
                             if (pos != null && status == GeoCoderStatusCode.OK)
                             {
                                 objects.Add(new PointAndInfo(pos.Value, area));
@@ -158,7 +163,7 @@ namespace Demo.WindowsPresentation
                         }
                         {
                             string area = "Senamiestis";
-                            var pos = GMapProviders.GoogleMap.GetPoint("Lithuania, Vilnius, " + area, out status);
+                            var pos = geocoder.GetPoint("Lithuania, Vilnius, " + area, out status);
                             if (pos != null && status == GeoCoderStatusCode.OK)
                             {
                                 objects.Add(new PointAndInfo(pos.Value, area));
@@ -166,7 +171,7 @@ namespace Demo.WindowsPresentation
                         }
                         {
                             string area = "Pilaite";
-                            var pos = GMapProviders.GoogleMap.GetPoint("Lithuania, Vilnius, " + area, out status);
+                            var pos = geocoder.GetPoint("Lithuania, Vilnius, " + area, out status);
                             if (pos != null && status == GeoCoderStatusCode.OK)
                             {
                                 objects.Add(new PointAndInfo(pos.Value, area));
@@ -193,6 +198,7 @@ namespace Demo.WindowsPresentation
             transport.ProgressChanged += transport_ProgressChanged;
             transport.WorkerSupportsCancellation = true;
             transport.WorkerReportsProgress = true;
+            UpdateServiceAvailability();
         }
 
         void MainMap_MouseEnter(object sender, MouseEventArgs e)
@@ -485,6 +491,14 @@ namespace Demo.WindowsPresentation
         {
             SliderZoom.Minimum = MainMap.MinZoom;
             SliderZoom.Maximum = MainMap.MaxZoom;
+            UpdateServiceAvailability();
+        }
+
+        private void UpdateServiceAvailability()
+        {
+            Button12.IsEnabled = MainMap.RoutingProvider != null;
+            CheckBoxPlace.IsEnabled = MainMap.GeocodingProvider != null;
+            TextBoxGeo.IsEnabled = MainMap.GeocodingProvider != null;
         }
 
         void MainMap_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
@@ -813,10 +827,11 @@ namespace Demo.WindowsPresentation
             var m = new GMapMarker(currentMarker.Position);
             {
                 Placemark? p = null;
-                if (CheckBoxPlace.IsChecked.Value)
+                var geocoder = MainMap.GeocodingProvider;
+                if (CheckBoxPlace.IsChecked == true && geocoder != null)
                 {
                     GeoCoderStatusCode status;
-                    var plret = GMapProviders.GoogleMap.GetPlacemark(currentMarker.Position, out status);
+                    var plret = geocoder.GetPlacemark(currentMarker.Position, out status);
                     if (status == GeoCoderStatusCode.OK && plret != null)
                     {
                         p = plret;
@@ -854,10 +869,10 @@ namespace Demo.WindowsPresentation
         // adds route
         private void button12_Click(object sender, RoutedEventArgs e)
         {
-            var rp = MainMap.MapProvider as RoutingProvider;
+            var rp = MainMap.RoutingProvider;
             if (rp == null)
             {
-                rp = GMapProviders.OpenStreetMap; // use OpenStreetMap if provider does not implement routing
+                return;
             }
 
             var route = rp.GetRoute(_start, _end, false, false, (int)MainMap.Zoom);

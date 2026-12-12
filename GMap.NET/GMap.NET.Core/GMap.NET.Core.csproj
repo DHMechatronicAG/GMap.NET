@@ -5,40 +5,39 @@
     <Product>GMap.NET.Core</Product>
     <AssemblyTitle>GMap.NET.Core</AssemblyTitle>
     <RootNamespace>GMap.NET</RootNamespace>
-    <TargetFrameworks>net48</TargetFrameworks>
-    
-    <PackageReleaseNotes>
-- New Provider OpenStreetMapGraphHopper
-- Fix OpenStreetMap GetRoute
-- .Net Framework 4.6, 4.7, 4.8 support added
-- .Net Core 3.1, 5.0, 6.0 support added
-
-History Release Notes
-https://github.com/judero01col/GMap.NET/blob/master/README.md#release-notes
-    </PackageReleaseNotes>
-    
-    <Platforms>AnyCPU;x64</Platforms>    
+    <DefineConstants>MONO_disabled;SQLite;MySQL_disabled;PostgreSQL_disabled;$(DefineConstants)</DefineConstants>
+    <TargetFrameworks>net46;net461;net462;net47;net471;net472;net48;net481;netstandard2.1;netcoreapp3.0;netcoreapp3.1;net6.0;net7.0;net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks Condition="'$(AndroidDemoFramework)' != ''">$(AndroidDemoFramework)</TargetFrameworks>
+    <PackageReleaseNotes>- **Breaking change:** Moved public Core types into namespaces such as `GMap.NET.Geometry`, `GMap.NET.Services`, `GMap.NET.Controls`, and `GMap.NET.Gps`. 
+- Renamed concrete ArcGIS World provider types while retaining the catalog entries for the supported layers.
+- Added `GMapProvider.Capabilities`, `Supports`, and shared interfaces for place search, traffic incidents, and traffic flow. Traffic tiles and traffic data have separate capability flags.
+- Expanded routing and location services across Azure Maps, ArcGIS, HERE, TomTom, Mapbox, Bing Maps, OpenStreetMap, and Yandex. Google Maps now exposes place search through the shared interface.
+- Added native location services for MapTiler Streets and Stadia Stamen, plus routing and map matching for Stadia. GraphHopper now uses its own geocoding, search, routing, and map-matching APIs and is a service-only provider.
+- Added public ArcGIS World Imagery and NatGeo layers, removed five legacy ArcGIS layers, and fixed ArcGIS directions parsing and road-snapping requests.
+- Switched OpenCycleMap and OpenSeaMap tile requests to HTTPS.
+</PackageReleaseNotes>
   </PropertyGroup>
-    
-    <PropertyGroup Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(TargetFramework)', '^net\d'))">
-        <DefineConstants>NETFRAMEWORK;MONO_disabled;SQLite;MySQL_disabled;PostgreSQL_disabled;$(DefineConstants)</DefineConstants>
-    </PropertyGroup>
-    <PropertyGroup Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(TargetFramework)', '^netstandard\d'))">
-        <DefineConstants>NETSTANDARD;MONO_disabled;SQLite;MySQL_disabled;PostgreSQL_disabled;$(DefineConstants)</DefineConstants>
-    </PropertyGroup>
-    <PropertyGroup Condition="$([System.Text.RegularExpressions.Regex]::IsMatch('$(TargetFramework)', '^netcoreapp\d'))">
-        <DefineConstants>NETCORE;MONO_disabled;SQLite;MySQL_disabled;PostgreSQL_disabled;$(DefineConstants)</DefineConstants>
-    </PropertyGroup>
-    
+
   <ItemGroup>
     <PackageReference Include="Newtonsoft.Json" Version="13.0.4" />
-    <PackageReference Include="System.Data.SQLite" Version="2.0.4" />
   </ItemGroup>
 
-  <ItemGroup Condition="'$(TargetFramework)' == 'netstandard2.0'">
+  <!-- Preserve Any CPU native SQLite deployment for .NET Framework consumers. -->
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
+    <PackageReference Include="System.Data.SQLite" Version="1.0.117" />
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' != '.NETFramework'">
+    <PackageReference Include="System.Data.SQLite" Version="2.0.4" />
+    <PackageReference Include="SourceGear.sqlite3" Version="3.53.4" />
     <PackageReference Include="System.Data.SqlClient">
-      <Version>4.9.1</Version>
+      <!-- SqlClient 4.9 requires .NET 6 or later at runtime. -->
+      <Version Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard' Or $(TargetFramework.StartsWith('netcoreapp'))">4.8.6</Version>
+      <Version Condition="'$(TargetFrameworkIdentifier)' != '.NETStandard' And !$(TargetFramework.StartsWith('netcoreapp'))">4.9.1</Version>
     </PackageReference>
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard' Or '$(TargetFramework)' == 'netcoreapp3.0' Or '$(TargetFramework)' == 'netcoreapp3.1'">
     <PackageReference Include="System.Security.Principal.Windows">
       <Version>5.0.0</Version>
     </PackageReference>

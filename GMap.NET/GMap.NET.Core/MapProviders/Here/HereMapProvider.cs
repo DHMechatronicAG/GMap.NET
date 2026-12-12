@@ -1,9 +1,10 @@
-﻿using System;
+﻿using GMap.NET.Geometry;
+using System;
 using GMap.NET.Projections;
 
 namespace GMap.NET.MapProviders
 {
-    public abstract class HereMapProviderBase : GMapProvider
+    public abstract partial class HereMapProviderBase : GMapProvider
     {
         public HereMapProviderBase()
         {
@@ -15,6 +16,12 @@ namespace GMap.NET.MapProviders
 
         public string AppId = string.Empty;
         public string AppCode = string.Empty;
+
+        /// <summary>
+        ///     API key for the HERE REST services (Routing, Geocoding &amp; Search, Traffic, Route Matching).
+        ///     When it is set it takes precedence over <see cref="AppId" />/<see cref="AppCode" />.
+        /// </summary>
+        public string ApiKey = string.Empty;
 
         #region GMapProvider Members
 

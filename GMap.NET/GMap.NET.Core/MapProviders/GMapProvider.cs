@@ -1,4 +1,6 @@
-﻿using System;
+﻿using GMap.NET.Geometry;
+using GMap.NET.Services;
+using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -56,21 +58,9 @@ namespace GMap.NET.MapProviders
         public static readonly OpenCycleTransportMapProvider OpenCycleTransportMap = OpenCycleTransportMapProvider.Instance;
 
         public static readonly OpenStreetMapProvider OpenStreetMap = OpenStreetMapProvider.Instance;
-        public static readonly OpenStreetMapGraphHopperProvider OpenStreetMapGraphHopper = OpenStreetMapGraphHopperProvider.Instance;
-        public static readonly OpenStreet4UMapProvider OpenStreet4UMap = OpenStreet4UMapProvider.Instance;
-        public static readonly OpenStreetMapQuestProvider OpenStreetMapQuest = OpenStreetMapQuestProvider.Instance;
-        public static readonly OpenStreetMapQuestSatelliteProvider OpenStreetMapQuestSatellite = OpenStreetMapQuestSatelliteProvider.Instance;
-        public static readonly OpenStreetMapQuestHybridProvider OpenStreetMapQuestHybrid = OpenStreetMapQuestHybridProvider.Instance;
+        public static readonly GraphHopperMapProvider GraphHopper = GraphHopperMapProvider.Instance;
         public static readonly OpenSeaMapHybridProvider OpenSeaMapHybrid = OpenSeaMapHybridProvider.Instance;
 
-    #if OpenStreetOsm
-        public static readonly OpenStreetOsmProvider OpenStreetOsm = OpenStreetOsmProvider.Instance;
-    #endif
-
-    #if OpenStreetMapSurfer
-        public static readonly OpenStreetMapSurferProvider OpenStreetMapSurfer = OpenStreetMapSurferProvider.Instance;
-        public static readonly OpenStreetMapSurferTerrainProvider OpenStreetMapSurferTerrain = OpenStreetMapSurferTerrainProvider.Instance;
-    #endif
 
         public static readonly WikiMapiaMapProvider WikiMapiaMap = WikiMapiaMapProvider.Instance;
 
@@ -78,10 +68,6 @@ namespace GMap.NET.MapProviders
         public static readonly BingSatelliteMapProvider BingSatelliteMap = BingSatelliteMapProvider.Instance;
         public static readonly BingHybridMapProvider BingHybridMap = BingHybridMapProvider.Instance;
         public static readonly BingOSMapProvider BingOSMap = BingOSMapProvider.Instance;
-
-        public static readonly YahooMapProvider YahooMap = YahooMapProvider.Instance;
-        public static readonly YahooSatelliteMapProvider YahooSatelliteMap = YahooSatelliteMapProvider.Instance;
-        public static readonly YahooHybridMapProvider YahooHybridMap = YahooHybridMapProvider.Instance;
 
         public static readonly GoogleMapProvider GoogleMap = GoogleMapProvider.Instance;
         public static readonly GoogleSatelliteMapProvider GoogleSatelliteMap = GoogleSatelliteMapProvider.Instance;
@@ -97,7 +83,28 @@ namespace GMap.NET.MapProviders
         public static readonly GoogleKoreaSatelliteMapProvider GoogleKoreaSatelliteMap = GoogleKoreaSatelliteMapProvider.Instance;
         public static readonly GoogleKoreaHybridMapProvider GoogleKoreaHybridMap = GoogleKoreaHybridMapProvider.Instance;
 
+        public static readonly AzureMapProvider AzureMap = AzureMapProvider.Instance;
+        public static readonly AzureSatelliteMapProvider AzureSatelliteMap = AzureSatelliteMapProvider.Instance;
+        public static readonly AzureHybridMapProvider AzureHybridMap = AzureHybridMapProvider.Instance;
+        public static readonly AzureDarkMapProvider AzureDarkMap = AzureDarkMapProvider.Instance;
+        public static readonly AzureTerrainMapProvider AzureTerrainMap = AzureTerrainMapProvider.Instance;
+        public static readonly AzureTrafficMapProvider AzureTrafficMap = AzureTrafficMapProvider.Instance;
+        public static readonly AzureWeatherInfraredMapProvider AzureWeatherInfraredMap = AzureWeatherInfraredMapProvider.Instance;
+        public static readonly AzureWeatherRadarMapProvider AzureWeatherRadarMap = AzureWeatherRadarMapProvider.Instance;
+
         public static readonly NearMapProvider NearMap = NearMapProvider.Instance;
+        public static readonly MapTilerStreetsMapProvider MapTilerStreets = MapTilerStreetsMapProvider.Instance;
+
+        public static readonly MapboxMapProvider MapboxStreets = MapboxMapProvider.Streets;
+        public static readonly MapboxMapProvider MapboxSatellite = MapboxMapProvider.Satellite;
+
+        public static readonly StadiaMapProvider StadiaStamenToner = StadiaMapProvider.StamenToner;
+        public static readonly StadiaMapProvider StadiaStamenTerrain = StadiaMapProvider.StamenTerrain;
+        public static readonly StadiaMapProvider StadiaStamenWatercolor = StadiaMapProvider.StamenWatercolor;
+
+        public static readonly TomTomMapProvider TomTomStreets = TomTomMapProvider.Streets;
+        public static readonly TomTomMapProvider TomTomSatellite = TomTomMapProvider.Satellite;
+
         public static readonly NearSatelliteMapProvider NearSatelliteMap = NearSatelliteMapProvider.Instance;
         public static readonly NearHybridMapProvider NearHybridMap = NearHybridMapProvider.Instance;
 
@@ -107,8 +114,6 @@ namespace GMap.NET.MapProviders
         public static readonly HereTerrainMapProvider HereTerrainMap = HereTerrainMapProvider.Instance;
 
         public static readonly YandexMapProvider YandexMap = YandexMapProvider.Instance;
-        public static readonly YandexSatelliteMapProvider YandexSatelliteMap = YandexSatelliteMapProvider.Instance;
-        public static readonly YandexHybridMapProvider YandexHybridMap = YandexHybridMapProvider.Instance;
 
         public static readonly LithuaniaMapProvider LithuaniaMap = LithuaniaMapProvider.Instance;
         public static readonly LithuaniaReliefMapProvider LithuaniaReliefMap = LithuaniaReliefMapProvider.Instance;
@@ -122,10 +127,6 @@ namespace GMap.NET.MapProviders
         public static readonly LatviaMapProvider LatviaMap = LatviaMapProvider.Instance;
 
         public static readonly MapBenderWMSProvider MapBenderWMSdemoMap = MapBenderWMSProvider.Instance;
-
-        public static readonly TurkeyMapProvider TurkeyMap = TurkeyMapProvider.Instance;
-
-        public static readonly CloudMadeMapProvider CloudMadeMap = CloudMadeMapProvider.Instance;
 
         public static readonly SpainMapProvider SpainMap = SpainMapProvider.Instance;
 
@@ -144,21 +145,16 @@ namespace GMap.NET.MapProviders
         public static readonly CzechHistoryMapProvider CzechHistoryMap = CzechHistoryMapProvider.Instance;
         public static readonly CzechGeographicMapProvider CzechGeographicMap = CzechGeographicMapProvider.Instance;
 
-        public static readonly ArcGIS_Imagery_World_2D_MapProvider ArcGIS_Imagery_World_2D_Map = ArcGIS_Imagery_World_2D_MapProvider.Instance;
-        public static readonly ArcGIS_ShadedRelief_World_2D_MapProvider ArcGIS_ShadedRelief_World_2D_Map = ArcGIS_ShadedRelief_World_2D_MapProvider.Instance;
-        public static readonly ArcGIS_StreetMap_World_2D_MapProvider ArcGIS_StreetMap_World_2D_Map = ArcGIS_StreetMap_World_2D_MapProvider.Instance;
-        public static readonly ArcGIS_Topo_US_2D_MapProvider ArcGIS_Topo_US_2D_Map = ArcGIS_Topo_US_2D_MapProvider.Instance;
-        public static readonly ArcGIS_World_Physical_MapProvider ArcGIS_World_Physical_Map = ArcGIS_World_Physical_MapProvider.Instance;
-        public static readonly ArcGIS_World_Shaded_Relief_MapProvider ArcGIS_World_Shaded_Relief_Map = ArcGIS_World_Shaded_Relief_MapProvider.Instance;
-        public static readonly ArcGIS_World_Street_MapProvider ArcGIS_World_Street_Map = ArcGIS_World_Street_MapProvider.Instance;
-        public static readonly ArcGIS_World_Terrain_Base_MapProvider ArcGIS_World_Terrain_Base_Map = ArcGIS_World_Terrain_Base_MapProvider.Instance;
-        public static readonly ArcGIS_World_Topo_MapProvider ArcGIS_World_Topo_Map = ArcGIS_World_Topo_MapProvider.Instance;
-        public static readonly ArcGIS_DarbAE_Q2_2011_NAVTQ_Eng_V5_MapProvider ArcGIS_DarbAE_Q2_2011_NAVTQ_Eng_V5_Map = ArcGIS_DarbAE_Q2_2011_NAVTQ_Eng_V5_MapProvider.Instance;
+        public static readonly ArcGisNatGeoMapProvider ArcGIS_NatGeo_World_Map = ArcGisNatGeoMapProvider.Instance;
+        public static readonly ArcGISImageryMapProvider ArcGIS_World_Imagery_Map = ArcGISImageryMapProvider.Instance;
+        public static readonly ArcGisPhysicalMapProvider ArcGIS_World_Physical_Map = ArcGisPhysicalMapProvider.Instance;
+        public static readonly ArcGisShadedReliefMapProvider ArcGIS_World_Shaded_Relief_Map = ArcGisShadedReliefMapProvider.Instance;
+        public static readonly ArcGisStreetMapProvider ArcGIS_World_Street_Map = ArcGisStreetMapProvider.Instance;
+        public static readonly ArcGisMapProviderServices ArcGIS_World_Terrain_Base_Map = ArcGisMapProviderServices.Instance;
+        public static readonly ArcGisTopoMapProvider ArcGIS_World_Topo_Map = ArcGisTopoMapProvider.Instance;
 
         public static readonly SwissTopoProvider SwissMap = SwissTopoProvider.Instance;
 
-        public static readonly SwedenMapProvider SwedenMap = SwedenMapProvider.Instance;
-        public static readonly SwedenMapProviderAlt SwedenMapAlternative = SwedenMapProviderAlt.Instance;
 
         public static readonly UMPMapProvider UMPMap = UMPMapProvider.Instance;
 
@@ -175,8 +171,6 @@ namespace GMap.NET.MapProviders
         {
             get;
         }
-
-        //public static OpenStreetMapGraphHopperProvider OpenStreetMapGraphHopperProvider => openStreetMapGraphHopperProvider;
 
         static Dictionary<Guid, GMapProvider> Hash;
 
@@ -264,11 +258,39 @@ namespace GMap.NET.MapProviders
         /// <returns></returns>
         public abstract PureImage GetTileImage(GPoint pos, int zoom);
 
+        /// <summary>
+        ///     Gets the operations implemented by this provider before checking credentials or service availability.
+        /// </summary>
+        public virtual MapProviderCapabilities Capabilities
+        {
+            get
+            {
+                var capabilities = MapProviderCapabilities.Tiles;
+                if (this is DirectionsProvider) capabilities |= MapProviderCapabilities.Directions;
+                if (this is GeocodingProvider) capabilities |= MapProviderCapabilities.Geocoding;
+                if (this is RoutingProvider) capabilities |= MapProviderCapabilities.Routing;
+                if (this is RoadsProvider) capabilities |= MapProviderCapabilities.SnapToRoads;
+                if (this is PlacesProvider<IMapPlace>) capabilities |= MapProviderCapabilities.PlacesSearch;
+                if (this is TrafficProvider) capabilities |= MapProviderCapabilities.TrafficIncidents;
+                if (this is TrafficFlowProvider) capabilities |= MapProviderCapabilities.TrafficFlow;
+                return capabilities;
+            }
+        }
+
+        /// <summary>
+        ///     Returns true when this provider advertises every requested capability. Capabilities describe the
+        ///     operations implemented in Core; credentials, coverage, and upstream availability still apply per request.
+        /// </summary>
+        public bool Supports(MapProviderCapabilities capabilities)
+        {
+            return (Capabilities & capabilities) == capabilities;
+        }
+
         static readonly List<GMapProvider> MapProviders = new List<GMapProvider>();
 
         protected GMapProvider()
         {
-            using (var hashProvider = new SHA1CryptoServiceProvider())
+            using (var hashProvider = SHA1.Create())
             {
                 DbId = Math.Abs(BitConverter.ToInt32(hashProvider.ComputeHash(Id.ToByteArray()), 0));
             }
@@ -345,11 +367,10 @@ namespace GMap.NET.MapProviders
 
         /// <summary>
         ///     Gets or sets the value of the User-agent HTTP header.
-        ///     It's pseudo-randomized to avoid blockages...
+        ///     Set this to a stable identifier for your application when the provider requires it.
         /// </summary>
-        public static string UserAgent = string.Format(
-            "Mozilla/5.0 (Windows NT 10.0; Win64; x64; rv:{0}.0) Gecko/20100101 Firefox/{0}.0",
-            Stuff.Random.Next((DateTime.Today.Year - 2012) * 10 - 10, (DateTime.Today.Year - 2012) * 10));
+        public static string UserAgent = "GMap.NET/" + typeof(GMapProvider).Assembly.GetName().Version.ToString(3) +
+                                         " (+https://github.com/judero01col/GMap.NET)";
 
         /// <summary>
         ///     timeout for provider connections
@@ -413,7 +434,16 @@ namespace GMap.NET.MapProviders
         protected virtual bool CheckTileImageHttpResponse(WebResponse response)
         {
             //Debug.WriteLine(response.StatusCode + "/" + response.StatusDescription + "/" + response.ContentType + " -> " + response.ResponseUri);
-            return response.ContentType.Contains(responseContentType);
+
+            // some servers return an error tile as an image, so reject anything that isn't a success status
+            if (response is HttpWebResponse http && (int)http.StatusCode / 100 != 2)
+            {
+                Debug.WriteLine("CheckTileImageHttpResponse[bad status " + (int)http.StatusCode + "]: " +
+                                response.ResponseUri?.GetLeftPart(UriPartial.Path));
+                return false;
+            }
+
+            return response.ContentType != null && response.ContentType.Contains(responseContentType);
         }
 
         string _authorization = string.Empty;
@@ -455,7 +485,10 @@ namespace GMap.NET.MapProviders
 
             if (request is HttpWebRequest r)
             {
-                r.UserAgent = UserAgent;
+                if (string.IsNullOrEmpty(r.UserAgent))
+                {
+                    r.UserAgent = UserAgent;
+                }
                 r.ReadWriteTimeout = TimeoutMs * 6;
                 r.Accept = requestAccept;
                 if (!string.IsNullOrEmpty(RefererUrl))
@@ -467,9 +500,9 @@ namespace GMap.NET.MapProviders
             }
             else
             {
-                if (!string.IsNullOrEmpty(UserAgent))
+                if (!string.IsNullOrEmpty(UserAgent) && string.IsNullOrEmpty(request.Headers["User-Agent"]))
                 {
-                    request.Headers.Add("User-Agent", UserAgent);
+                    request.Headers.Set("User-Agent", UserAgent);
                 }
 
                 if (!string.IsNullOrEmpty(requestAccept))
@@ -493,7 +526,7 @@ namespace GMap.NET.MapProviders
                     {
                         var data = Stuff.CopyStream(responseStream, false);
 
-                        Debug.WriteLine("Response[" + data.Length + " bytes]: " + url);
+                        Debug.WriteLine("Response[" + data.Length + " bytes]: " + url.Split('?')[0]);
 
                         if (data.Length > 0)
                         {
@@ -513,7 +546,7 @@ namespace GMap.NET.MapProviders
                 }
                 else
                 {
-                    Debug.WriteLine("CheckTileImageHttpResponse[false]: " + url);
+                    Debug.WriteLine("CheckTileImageHttpResponse[false]: " + url.Split('?')[0]);
                 }
 
                 response.Close();
@@ -523,6 +556,11 @@ namespace GMap.NET.MapProviders
         }
 
         protected string GetContentUsingHttp(string url)
+        {
+            return GetContentUsingHttp(url, null, null);
+        }
+
+        protected string GetContentUsingHttp(string url, string jsonBody, Action<WebRequest> configureRequest)
         {
             string ret = string.Empty;
 
@@ -548,7 +586,10 @@ namespace GMap.NET.MapProviders
 
             if (request is HttpWebRequest r)
             {
-                r.UserAgent = UserAgent;
+                if (string.IsNullOrEmpty(r.UserAgent))
+                {
+                    r.UserAgent = UserAgent;
+                }
                 r.ReadWriteTimeout = TimeoutMs * 6;
                 r.Accept = requestAccept;
                 r.Referer = RefererUrl;
@@ -556,9 +597,9 @@ namespace GMap.NET.MapProviders
             }
             else
             {
-                if (!string.IsNullOrEmpty(UserAgent))
+                if (!string.IsNullOrEmpty(UserAgent) && string.IsNullOrEmpty(request.Headers["User-Agent"]))
                 {
-                    request.Headers.Add("User-Agent", UserAgent);
+                    request.Headers.Set("User-Agent", UserAgent);
                 }
 
                 if (!string.IsNullOrEmpty(requestAccept))
@@ -573,6 +614,26 @@ namespace GMap.NET.MapProviders
             }
 
             InitializeWebRequest(request);
+
+            if (jsonBody != null)
+            {
+                var body = Encoding.UTF8.GetBytes(jsonBody);
+                request.Method = "POST";
+                request.ContentType = "application/json; charset=utf-8";
+                request.ContentLength = body.Length;
+                configureRequest?.Invoke(request);
+                using (var stream = request.GetRequestStream())
+                {
+                    stream.Write(body, 0, body.Length);
+                }
+
+                using (var postResponse = request.GetResponse())
+                using (var stream = postResponse.GetResponseStream())
+                using (var reader = new StreamReader(stream, Encoding.UTF8))
+                {
+                    return reader.ReadToEnd();
+                }
+            }
 
             WebResponse response;
 
@@ -603,6 +664,156 @@ namespace GMap.NET.MapProviders
             }
 
             return ret;
+        }
+
+        /// <summary>
+        ///     Executes a provider request and returns the HTTP status code together with the response body.
+        ///     Unlike <see cref="GetContentUsingHttp(string)" />, this method never throws for HTTP or transport errors
+        ///     and lets service implementations map the upstream status to a library status code.
+        /// </summary>
+        protected ProviderHttpResponse GetProviderResponse(string url, string jsonBody = null,
+            Action<WebRequest> configureRequest = null, string requestContentType = "application/json; charset=utf-8")
+        {
+            var result = new ProviderHttpResponse();
+
+            var request = IsSocksProxy ? SocksHttpWebRequest.Create(url) :
+                WebRequestFactory != null ? WebRequestFactory(this, url) : WebRequest.Create(url);
+
+            if (WebProxy != null)
+            {
+                request.Proxy = WebProxy;
+            }
+
+            if (Credential != null)
+            {
+                request.PreAuthenticate = true;
+                request.Credentials = Credential;
+            }
+
+            if (!string.IsNullOrEmpty(_authorization))
+            {
+                request.Headers.Set("Authorization", _authorization);
+            }
+
+            if (request is HttpWebRequest httpRequest)
+            {
+                if (string.IsNullOrEmpty(httpRequest.UserAgent))
+                {
+                    httpRequest.UserAgent = UserAgent;
+                }
+
+                httpRequest.ReadWriteTimeout = TimeoutMs * 6;
+                httpRequest.Accept = requestAccept;
+                if (!string.IsNullOrEmpty(RefererUrl))
+                {
+                    httpRequest.Referer = RefererUrl;
+                }
+
+                httpRequest.Timeout = TimeoutMs;
+            }
+            else
+            {
+                if (!string.IsNullOrEmpty(UserAgent) && string.IsNullOrEmpty(request.Headers["User-Agent"]))
+                {
+                    request.Headers.Set("User-Agent", UserAgent);
+                }
+
+                if (!string.IsNullOrEmpty(requestAccept))
+                {
+                    request.Headers.Add("Accept", requestAccept);
+                }
+
+                if (!string.IsNullOrEmpty(RefererUrl))
+                {
+                    request.Headers.Add("Referer", RefererUrl);
+                }
+            }
+
+            InitializeWebRequest(request);
+            configureRequest?.Invoke(request);
+
+            WebResponse response = null;
+
+            try
+            {
+                if (jsonBody != null)
+                {
+                    var body = Encoding.UTF8.GetBytes(jsonBody);
+                    request.Method = "POST";
+                    request.ContentType = requestContentType;
+                    request.ContentLength = body.Length;
+                    using (var stream = request.GetRequestStream())
+                    {
+                        stream.Write(body, 0, body.Length);
+                    }
+                }
+
+                response = request.GetResponse();
+            }
+            catch (WebException exception)
+            {
+                response = exception.Response;
+                result.Error = exception.Message;
+            }
+            catch (Exception exception)
+            {
+                result.Error = exception.Message;
+                return result;
+            }
+
+            if (response != null)
+            {
+                try
+                {
+                    if (response is HttpWebResponse httpResponse)
+                    {
+                        result.StatusCode = (int)httpResponse.StatusCode;
+                        result.ContentType = httpResponse.ContentType;
+                    }
+                    else if (string.IsNullOrEmpty(result.Error))
+                    {
+                        // Custom transports may not expose an HTTP status; a completed response is a success.
+                        result.StatusCode = 200;
+                    }
+
+                    using (var responseStream = response.GetResponseStream())
+                    {
+                        if (responseStream != null)
+                        {
+                            using (var reader = new StreamReader(responseStream, Encoding.UTF8))
+                            {
+                                result.Content = reader.ReadToEnd();
+                            }
+                        }
+                    }
+                }
+                catch (Exception exception)
+                {
+                    result.Error = exception.Message;
+                }
+                finally
+                {
+                    response.Close();
+                }
+            }
+
+            return result;
+        }
+
+        protected sealed class ProviderHttpResponse
+        {
+            public int StatusCode { get; set; }
+            public string Content { get; set; } = string.Empty;
+            public string ContentType { get; set; }
+            public string Error { get; set; }
+
+            public bool IsSuccess
+            {
+                get
+                {
+                    return StatusCode >= 200 && StatusCode < 300;
+                }
+            }
         }
 
         /// <summary>
@@ -651,6 +862,8 @@ namespace GMap.NET.MapProviders
     /// </summary>
     public class EmptyProvider : GMapProvider
     {
+        public override MapProviderCapabilities Capabilities => MapProviderCapabilities.None;
+
         public static readonly EmptyProvider Instance;
 
         EmptyProvider()

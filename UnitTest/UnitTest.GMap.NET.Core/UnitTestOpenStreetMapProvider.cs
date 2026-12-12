@@ -1,4 +1,6 @@
-﻿using GMap.NET;
+﻿using GMap.NET.Geometry;
+using GMap.NET.Services;
+using GMap.NET;
 using GMap.NET.MapProviders;
 using System;
 using System.Collections.Generic;
@@ -9,6 +11,7 @@ using System.Threading.Tasks;
 namespace UnitTest.GMap.NET.Core
 {
     [TestClass]
+    [TestCategory("Integration")]
     public class UnitTestOpenStreetMapProvider
     {
         [TestMethod]

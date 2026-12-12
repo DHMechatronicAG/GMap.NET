@@ -1,4 +1,8 @@
-﻿using System;
+using GMap.NET.Geometry;
+using GMap.NET.Services;
+using GMap.NET.Controls;
+using GMap.NET.CacheProviders;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Diagnostics;
@@ -18,6 +22,7 @@ using GMap.NET.WindowsForms;
 using GMap.NET.WindowsForms.Markers;
 using GMap.NET.WindowsForms.ToolTips;
 using System.Reflection;
+using MethodInvoker = System.Windows.Forms.MethodInvoker;
 
 namespace Demo.WindowsForms
 {
@@ -73,10 +78,9 @@ namespace Demo.WindowsForms
                 //----------------------------------------
                 // Config Map at Startup
                 //----------------------------------------
+                DesktopSettings.ConfigureProviders();
                 MainMap.MapProvider = GMapProviders.GoogleMap;
 
-                OpenStreetMapGraphHopperProvider.Instance.ApiKey = Stuff.OpenStreetMapsGraphHopperApiKey;
-                GoogleMapProvider.Instance.ApiKey = Stuff.GoogleMapsApiKey;
 
                 // Custom Map Provider
                 //MainMap.MapProvider = GMapProviders.CustomMap;
@@ -196,8 +200,11 @@ namespace Demo.WindowsForms
 
                 // add my city location for demo
                 // [jokubokla]: The stuff down below doesn't work anymore either, but I leave it in case someone wants to fix it
-                GeoCoderStatusCode status;
-                var pos = MainMap.GeocodingProvider.GetPoint("Lithuania, Vilnius", out status);
+                GeoCoderStatusCode status = GeoCoderStatusCode.NOT_SUPPORTED;
+                var geocoder = MainMap.GeocodingProvider;
+                var pos = geocoder != null
+                    ? geocoder.GetPoint("Lithuania, Vilnius", out status)
+                    : null;
 
                 if (pos != null && status == GeoCoderStatusCode.OK)
                 {
@@ -225,28 +232,7 @@ namespace Demo.WindowsForms
                 }
 
                 RegeneratePolygon();
-
-                try
-                {
-                    var overlay = DeepClone(Objects);
-                    Debug.WriteLine("ISerializable status for markers: OK");
-
-                    var overlay2 = DeepClone(Polygons);
-                    Debug.WriteLine("ISerializable status for polygons: OK");
-
-                    var overlay3 = DeepClone(Routes);
-                    Debug.WriteLine("ISerializable status for routes: OK");
-                }
-                catch (Exception ex)
-                {
-                    Debug.WriteLine("ISerializable failure: " + ex.Message);
-#if DEBUG
-                    if (Debugger.IsAttached)
-                    {
-                        Debugger.Break();
-                    }
-#endif
-                }
+                UpdateServiceAvailability();
             }
         }
 
@@ -288,20 +274,6 @@ namespace Demo.WindowsForms
         private void MainMap_OnMarkerDoubleClick(GMapMarker item, MouseEventArgs e)
         {
             
-        }
-
-        public T DeepClone<T>(T obj)
-        {
-            using (var ms = new MemoryStream())
-            {
-                var formatter = new System.Runtime.Serialization.Formatters.Binary.BinaryFormatter();
-
-                formatter.Serialize(ms, obj);
-
-                ms.Position = 0;
-
-                return (T)formatter.Deserialize(ms);
-            }
         }
 
         void Markers_CollectionChanged(object sender, GMap.NET.ObjectModel.NotifyCollectionChangedEventArgs e)
@@ -521,7 +493,11 @@ namespace Demo.WindowsForms
         void AddLocationLithuania(string place)
         {
             GeoCoderStatusCode status;
-            var pos = MainMap.GeocodingProvider.GetPoint("Lithuania, " + place, out status);
+            var geocoder = MainMap.GeocodingProvider;
+            if (geocoder == null)
+                return;
+
+            var pos = geocoder.GetPoint("Lithuania, " + place, out status);
             if (pos != null && status == GeoCoderStatusCode.OK)
             {
                 var m = new GMarkerGoogle(pos.Value, GMarkerGoogleType.green);
@@ -738,10 +714,19 @@ namespace Demo.WindowsForms
         void MainMap_OnMapTypeChanged(GMapProvider type)
         {
             comboBoxMapType.SelectedItem = type;
+            UpdateServiceAvailability();
 
             //trackBarZoom.Minimum = MainMap.MinZoom * 100;
             //trackBarZoom.Maximum = MainMap.MaxZoom * 100;
 
+        }
+
+        private void UpdateServiceAvailability()
+        {
+            btnAddRoute.Enabled = MainMap.RoutingProvider != null;
+            btnGoTo.Enabled = MainMap.GeocodingProvider != null;
+            textBoxGeo.Enabled = MainMap.GeocodingProvider != null;
+            checkBoxPlacemarkInfo.Enabled = MainMap.GeocodingProvider != null;
         }
 
         void MainMap_MouseUp(object sender, MouseEventArgs e)
@@ -834,7 +819,11 @@ namespace Demo.WindowsForms
                 if (item is GMapMarkerRect)
                 {
                     GeoCoderStatusCode status;
-                    var pos = MainMap.GeocodingProvider.GetPlacemark(item.Position, out status);
+                    var geocoder = MainMap.GeocodingProvider;
+                    if (geocoder == null)
+                        return;
+
+                    var pos = geocoder.GetPlacemark(item.Position, out status);
                     if (status == GeoCoderStatusCode.OK && pos != null)
                     {
                         var v = item as GMapMarkerRect;
@@ -1018,6 +1007,8 @@ namespace Demo.WindowsForms
         private void btnAddRoute_Click(object sender, EventArgs e)
         {
             var rp = MainMap.RoutingProvider;
+            if (rp == null)
+                return;
 
             var route = rp.GetRoute(_start, _end, false, false, (int)MainMap.Zoom);
             if (route != null)
@@ -1060,10 +1051,11 @@ namespace Demo.WindowsForms
             }
 
             Placemark? p = null;
-            if (checkBoxPlacemarkInfo.Checked)
+            var geocoder = MainMap.GeocodingProvider;
+            if (checkBoxPlacemarkInfo.Checked && geocoder != null)
             {
                 GeoCoderStatusCode status;
-                var ret = MainMap.GeocodingProvider.GetPlacemark(_currentMarker.Position, out status);
+                var ret = geocoder.GetPlacemark(_currentMarker.Position, out status);
                 if (status == GeoCoderStatusCode.OK && ret != null)
                 {
                     p = ret;
