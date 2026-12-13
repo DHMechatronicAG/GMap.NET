@@ -6,7 +6,7 @@
     <AssemblyTitle>GMap.NET.Core</AssemblyTitle>
     <RootNamespace>GMap.NET</RootNamespace>
     <DefineConstants>MONO_disabled;SQLite;MySQL_disabled;PostgreSQL_disabled;$(DefineConstants)</DefineConstants>
-    <TargetFrameworks>net46;net461;net462;net47;net471;net472;net48;net481;netstandard2.1;netcoreapp3.0;netcoreapp3.1;net6.0;net7.0;net8.0;net9.0;net10.0</TargetFrameworks>
+    <TargetFrameworks>net461;net462;net47;net471;net472;net48;net481;netstandard2.1;netcoreapp3.0;netcoreapp3.1;net6.0;net7.0;net8.0;net9.0;net10.0</TargetFrameworks>
     <TargetFrameworks Condition="'$(AndroidDemoFramework)' != ''">$(AndroidDemoFramework)</TargetFrameworks>
     <PackageReleaseNotes>- **Breaking change:** Moved public Core types into namespaces such as `GMap.NET.Geometry`, `GMap.NET.Services`, `GMap.NET.Controls`, and `GMap.NET.Gps`. 
 - Renamed concrete ArcGIS World provider types while retaining the catalog entries for the supported layers.
@@ -24,13 +24,13 @@
 
   <!-- Preserve Any CPU native SQLite deployment for .NET Framework consumers. -->
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' == '.NETFramework'">
-    <PackageReference Include="System.Data.SQLite" Version="1.0.117" />
+    <PackageReference Include="System.Data.SQLite" Version="2.0.5" />
   </ItemGroup>
 
   <ItemGroup Condition="'$(TargetFrameworkIdentifier)' != '.NETFramework'">
-    <PackageReference Include="System.Data.SQLite" Version="2.0.4" />
-    <PackageReference Include="SourceGear.sqlite3" Version="3.53.4" />
-    <PackageReference Include="System.Data.SqlClient">
+    <PackageReference Include="System.Data.SQLite" Version="2.0.5" />
+    <PackageReference Include="SourceGear.sqlite3" Version="3.55.0" />
+    <PackageReference Include="System.Data.SqlClient" Version="4.9.1">
       <!-- SqlClient 4.9 requires .NET 6 or later at runtime. -->
       <Version Condition="'$(TargetFrameworkIdentifier)' == '.NETStandard' Or $(TargetFramework.StartsWith('netcoreapp'))">4.8.6</Version>
       <Version Condition="'$(TargetFrameworkIdentifier)' != '.NETStandard' And !$(TargetFramework.StartsWith('netcoreapp'))">4.9.1</Version>
